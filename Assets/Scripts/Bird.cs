@@ -20,12 +20,22 @@ public class Bird : MonoBehaviour
     }
     private void OnMouseDrag()
     {
-        Vector2 dragPosition = mainCamera.ScreenToWorldPoint( Input.mousePosition );
+        SetPosition();
+    }
+
+    private void SetPosition()
+    {
+        Vector2 dragPosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         clampedPosition = dragPosition;
-        float dragDistance = Vector2.Distance( startPosition, dragPosition );
-        if ( dragDistance > maxDistance )
+        float dragDistance = Vector2.Distance(startPosition, dragPosition);
+
+        if (dragDistance > maxDistance)
         {
-            clampedPosition = startPosition + (dragPosition - startPosition ).normalized * maxDistance;
+            clampedPosition = startPosition + (dragPosition - startPosition).normalized * maxDistance;
+        }
+        if (dragPosition.x > startPosition.x)
+        {
+            clampedPosition.x = startPosition.x;
         }
         transform.position = clampedPosition;
     }
@@ -37,8 +47,23 @@ public class Bird : MonoBehaviour
     }
     private void OnMouseUp()
     {
+        Throw();
+    }
+
+    private void Throw()
+    {
         rb.isKinematic = false;
         Vector2 throwVector = startPosition - clampedPosition;
-        rb.AddForce( throwVector * force );
+        rb.AddForce(throwVector * force);
+
+        float resetTime = 5f;
+        Invoke("Reset", resetTime);
+    }
+    private void Reset()
+    {
+        transform.position = startPosition;
+        rb.isKinematic = true;
+        rb.velocity = Vector2.zero;
+        mainCamera.GetComponent<CameraMovement>().ResetPosition();
     }
 }
